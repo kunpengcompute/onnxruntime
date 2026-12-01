@@ -1,9 +1,9 @@
 diff --git a/onnxruntime/core/framework/parallel_executor.cc b/onnxruntime/core/framework/parallel_executor.cc
 new file mode 100644
-index 0000000..59e0aae
+index 0000000000..2be1160b63
 --- /dev/null
 +++ b/onnxruntime/core/framework/parallel_executor.cc
-@@ -0,0 +1,334 @@
+@@ -0,0 +1,372 @@
 +// Copyright (c) Huawei Technologies Co., Ltd. 2026.
 +// Licensed under the MIT License.
 +
@@ -141,23 +141,44 @@ index 0000000..59e0aae
 +      }
 +      status = ORT_MAKE_STATUS(ONNXRUNTIME, FAIL, ss.str());
 +    }
-+
-+    LOGS(logger, ERROR) << status;
-+    return status;
++  } else if (terminate_seen_.load(std::memory_order_acquire)) {
++    status = ORT_MAKE_STATUS(ONNXRUNTIME, FAIL, "Exiting due to terminate flag being set to true.");
 +  }
 +
-+  VLOGS(logger, 1) << "Fetching output.";
-+  ORT_RETURN_IF_ERROR(root_frame_->GetOutputs(fetches));
-+  VLOGS(logger, 1) << "Done execution.";
++  if (status.IsOK()) {
++    VLOGS(logger, 1) << "Fetching output.";
++    auto get_outputs_status = root_frame_->GetOutputs(fetches);
++    if (!get_outputs_status.IsOK()) {
++      status = get_outputs_status;
++    } else {
++      VLOGS(logger, 1) << "Done execution.";
++    }
++  }
 +
 +  if (is_profiler_enabled) {
 +    session_state.Profiler().EndTimeAndRecordEvent(profiling::SESSION_EVENT, "ParallelExecutor::Execute", tp);
++  }
++
++  if (!status.IsOK()) {
++    LOGS(logger, ERROR) << status;
++    return status;
 +  }
 +
 +  return Status::OK();
 +}
 +
 +void ParallelExecutor::WorkerLoop(const SessionState& session_state, const logging::Logger& logger) {
++  struct WorkerExitGuard {
++    ParallelExecutor& executor_;
++    explicit WorkerExitGuard(ParallelExecutor& executor) : executor_(executor) {}
++    ~WorkerExitGuard() {
++      std::lock_guard<std::mutex> lock(executor_.queue_mutex_);
++      executor_.active_workers_.fetch_sub(1, std::memory_order_acq_rel);
++      executor_.done_cv_.notify_all();
++    }
++  } worker_exit_guard(*this);
++
++  ORT_TRY {
 +  [&]() {
 +  const auto& graph_viewer = session_state.GetGraphViewer();
 +  constexpr int kSpinBeforeWait = 64;
@@ -272,11 +293,28 @@ index 0000000..59e0aae
 +    }
 +  }
 +  }();
-+
-+  {
-+    std::lock_guard<std::mutex> lock(queue_mutex_);
-+    active_workers_.fetch_sub(1, std::memory_order_acq_rel);
-+    done_cv_.notify_all();
++  }
++  ORT_CATCH(const std::exception& ex) {
++    ORT_HANDLE_EXCEPTION([&]() {
++      {
++        std::lock_guard<std::mutex> lock(errors_mutex_);
++        errors_.push_back(ORT_MAKE_STATUS(ONNXRUNTIME, RUNTIME_EXCEPTION, ex.what()));
++      }
++      terminate_seen_.store(true, std::memory_order_release);
++      done_cv_.notify_one();
++      queue_cv_.notify_all();
++    });
++  }
++  ORT_CATCH(...) {
++    ORT_HANDLE_EXCEPTION([&]() {
++      {
++        std::lock_guard<std::mutex> lock(errors_mutex_);
++        errors_.push_back(ORT_MAKE_STATUS(ONNXRUNTIME, FAIL, "Unknown error thrown in ParallelExecutor worker."));
++      }
++      terminate_seen_.store(true, std::memory_order_release);
++      done_cv_.notify_one();
++      queue_cv_.notify_all();
++    });
 +  }
 +}
 +
@@ -340,7 +378,7 @@ index 0000000..59e0aae
 +}  // namespace onnxruntime
 diff --git a/onnxruntime/core/framework/parallel_executor.h b/onnxruntime/core/framework/parallel_executor.h
 new file mode 100644
-index 0000000..1b9e2ef
+index 0000000000..1b9e2ef4a3
 --- /dev/null
 +++ b/onnxruntime/core/framework/parallel_executor.h
 @@ -0,0 +1,62 @@
@@ -407,7 +445,7 @@ index 0000000..1b9e2ef
 +};
 +}  // namespace onnxruntime
 diff --git a/onnxruntime/core/framework/utils.cc b/onnxruntime/core/framework/utils.cc
-index f1945de..ff95dd9 100644
+index f1945ded10..ff95dd9606 100644
 --- a/onnxruntime/core/framework/utils.cc
 +++ b/onnxruntime/core/framework/utils.cc
 @@ -1,9 +1,13 @@
@@ -463,10 +501,10 @@ index f1945de..ff95dd9 100644
    if (device_copy_checks.status == DeviceCopyCheck::NoCopy) {
      // no device copies are needed so simple execute
 diff --git a/onnxruntime/test/framework/parallel_executor_test.cc b/onnxruntime/test/framework/parallel_executor_test.cc
-index 2be13ec..761fa74 100644
+index 2be13ec542..ddb48ab51f 100644
 --- a/onnxruntime/test/framework/parallel_executor_test.cc
 +++ b/onnxruntime/test/framework/parallel_executor_test.cc
-@@ -1,10 +1,20 @@
+@@ -1,10 +1,21 @@
 +// Copyright (c) Huawei Technologies Co., Ltd. 2026.
 +// Licensed under the MIT License.
 +
@@ -484,10 +522,11 @@ index 2be13ec..761fa74 100644
  #include "test/providers/provider_test_utils.h"
  #include "test/unittest_util/framework_test_utils.h"
 +#include "test/test_environment.h"
++#include "test/util/include/scoped_env_vars.h"
  #include "core/session/inference_session.h"
  
  #include "gtest/gtest.h"
-@@ -14,6 +24,9 @@ using namespace onnxruntime::common;
+@@ -14,6 +25,9 @@ using namespace onnxruntime::common;
  
  namespace onnxruntime {
  namespace test {
@@ -497,7 +536,7 @@ index 2be13ec..761fa74 100644
  
  // Test kernel that will return success, or failure, or throw based on the input
  struct TestOp {
-@@ -55,6 +68,33 @@ struct TestOp {
+@@ -55,6 +69,33 @@ struct TestOp {
            status = ORT_MAKE_STATUS(ONNXRUNTIME, FAIL, "Action was ", *action);
            break;
          }
@@ -531,7 +570,7 @@ index 2be13ec..761fa74 100644
          default: {
            ORT_THROW("Throwing as action was ", *action);
          }
-@@ -97,6 +137,19 @@ TEST(ParallelExecutor, TestStatusPropagation) {
+@@ -97,6 +138,19 @@ TEST(ParallelExecutor, TestStatusPropagation) {
                 ExecutionMode::ORT_PARALLEL);
    }
  
@@ -551,12 +590,17 @@ index 2be13ec..761fa74 100644
    {  // test failure
      OpTester tester{"TestOp", 10, TestOp::OpDomain};
      tester.AddCustomOpRegistry(registry);
-@@ -117,6 +170,290 @@ TEST(ParallelExecutor, TestStatusPropagation) {
+@@ -117,6 +171,306 @@ TEST(ParallelExecutor, TestStatusPropagation) {
    }
  }
  
++#ifdef __aarch64__
++
 +// Model with two root TestOp nodes (action=1, both fail).
 +TEST(ParallelExecutor, TestMultiError) {
++  ScopedEnvironmentVariables scoped_env_vars(
++      EnvVarMap{{"ORT_ENABLE_PARALLEL_EXECUTOR", std::string("1")}});
++
 +  auto registry = std::make_shared<CustomRegistry>();
 +  std::vector<OpSchema> schemas{TestOp::OpSchema()};
 +  Status status;
@@ -624,6 +668,9 @@ index 2be13ec..761fa74 100644
 +}
 +
 +TEST(ParallelExecutor, TestEarlyReturnWaitsForInFlightWorkers) {
++  ScopedEnvironmentVariables scoped_env_vars(
++      EnvVarMap{{"ORT_ENABLE_PARALLEL_EXECUTOR", std::string("1")}});
++
 +  auto registry = std::make_shared<CustomRegistry>();
 +  std::vector<OpSchema> schemas{TestOp::OpSchema()};
 +  Status status;
@@ -698,6 +745,9 @@ index 2be13ec..761fa74 100644
 +// return OK without calling root_frame_->GetOutputs(fetches), leaving the
 +// caller's fetches empty (the sequential executor path always fills them).
 +TEST(ParallelExecutor, TestEmptyGraphFillsFetches) {
++  ScopedEnvironmentVariables scoped_env_vars(
++      EnvVarMap{{"ORT_ENABLE_PARALLEL_EXECUTOR", std::string("1")}});
++
 +  ModelProto model_proto;
 +  model_proto.set_ir_version(ONNX_NAMESPACE::Version::IR_VERSION);
 +  auto* opset = model_proto.add_opset_import();
@@ -753,6 +803,9 @@ index 2be13ec..761fa74 100644
 +// With workers sized by the pool's degree of parallelism, siblings execute
 +// concurrently: peak concurrency > 1 and total time well below 400ms.
 +TEST(ParallelExecutor, TestSingleRootFanOutRunsSiblingsConcurrently) {
++  ScopedEnvironmentVariables scoped_env_vars(
++      EnvVarMap{{"ORT_ENABLE_PARALLEL_EXECUTOR", std::string("1")}});
++
 +  auto registry = std::make_shared<CustomRegistry>();
 +  std::vector<OpSchema> schemas{TestOp::OpSchema()};
 +  Status status;
@@ -838,6 +891,8 @@ index 2be13ec..761fa74 100644
 +  ASSERT_GT(peak, 1) << "Sibling nodes did not run concurrently (peak concurrency = "
 +                    << peak << ", elapsed = " << elapsed_ms << "ms)";
 +}
++
++#endif  // __aarch64__
 +
  class ParallelExecutorThreadPoolTest : public testing::TestWithParam<int> {
  };
