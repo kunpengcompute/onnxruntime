@@ -135,23 +135,44 @@ Status ParallelExecutor::Execute(const SessionState& session_state, gsl::span<co
       }
       status = ORT_MAKE_STATUS(ONNXRUNTIME, FAIL, ss.str());
     }
-
-    LOGS(logger, ERROR) << status;
-    return status;
+  } else if (terminate_seen_.load(std::memory_order_acquire)) {
+    status = ORT_MAKE_STATUS(ONNXRUNTIME, FAIL, "Exiting due to terminate flag being set to true.");
   }
 
-  VLOGS(logger, 1) << "Fetching output.";
-  ORT_RETURN_IF_ERROR(root_frame_->GetOutputs(fetches));
-  VLOGS(logger, 1) << "Done execution.";
+  if (status.IsOK()) {
+    VLOGS(logger, 1) << "Fetching output.";
+    auto get_outputs_status = root_frame_->GetOutputs(fetches);
+    if (!get_outputs_status.IsOK()) {
+      status = get_outputs_status;
+    } else {
+      VLOGS(logger, 1) << "Done execution.";
+    }
+  }
 
   if (is_profiler_enabled) {
     session_state.Profiler().EndTimeAndRecordEvent(profiling::SESSION_EVENT, "ParallelExecutor::Execute", tp);
+  }
+
+  if (!status.IsOK()) {
+    LOGS(logger, ERROR) << status;
+    return status;
   }
 
   return Status::OK();
 }
 
 void ParallelExecutor::WorkerLoop(const SessionState& session_state, const logging::Logger& logger) {
+  struct WorkerExitGuard {
+    ParallelExecutor& executor_;
+    explicit WorkerExitGuard(ParallelExecutor& executor) : executor_(executor) {}
+    ~WorkerExitGuard() {
+      std::lock_guard<std::mutex> lock(executor_.queue_mutex_);
+      executor_.active_workers_.fetch_sub(1, std::memory_order_acq_rel);
+      executor_.done_cv_.notify_all();
+    }
+  } worker_exit_guard(*this);
+
+  ORT_TRY {
   [&]() {
   const auto& graph_viewer = session_state.GetGraphViewer();
   constexpr int kSpinBeforeWait = 64;
@@ -266,11 +287,28 @@ void ParallelExecutor::WorkerLoop(const SessionState& session_state, const loggi
     }
   }
   }();
-
-  {
-    std::lock_guard<std::mutex> lock(queue_mutex_);
-    active_workers_.fetch_sub(1, std::memory_order_acq_rel);
-    done_cv_.notify_all();
+  }
+  ORT_CATCH(const std::exception& ex) {
+    ORT_HANDLE_EXCEPTION([&]() {
+      {
+        std::lock_guard<std::mutex> lock(errors_mutex_);
+        errors_.push_back(ORT_MAKE_STATUS(ONNXRUNTIME, RUNTIME_EXCEPTION, ex.what()));
+      }
+      terminate_seen_.store(true, std::memory_order_release);
+      done_cv_.notify_one();
+      queue_cv_.notify_all();
+    });
+  }
+  ORT_CATCH(...) {
+    ORT_HANDLE_EXCEPTION([&]() {
+      {
+        std::lock_guard<std::mutex> lock(errors_mutex_);
+        errors_.push_back(ORT_MAKE_STATUS(ONNXRUNTIME, FAIL, "Unknown error thrown in ParallelExecutor worker."));
+      }
+      terminate_seen_.store(true, std::memory_order_release);
+      done_cv_.notify_one();
+      queue_cv_.notify_all();
+    });
   }
 }
 
