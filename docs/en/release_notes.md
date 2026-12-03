@@ -1,6 +1,6 @@
 # Release Notes
 
-<!-- md-trans-meta sourceCommit=c020bdb62acb53e4224a27aecdcce6019c4e8cd5 translatedAt=2026-11-11T08:58:34.403Z pushedAt=2026-11-12T01:07:09.484Z -->
+<!-- md-trans-meta sourceCommit=ae2d8434de43e423ba87b64d8d74e1156bbc446d translatedAt=2026-11-30T08:58:34.403Z pushedAt=2026-12-01T01:07:09.484Z -->
 
 This document describes the version mapping information and updates of Kunpeng ONNX Runtime.
 
@@ -8,12 +8,12 @@ This document describes the version mapping information and updates of Kunpeng O
 
 ### Product Version Information
 
-| | |
+| Item | Description |
 | ---- | ---- |
-| **Product Name** | Kunpeng BoostKit |
-| **Product Version** | 26.3.0 |
-| **Software Name** | Kunpeng ONNX Runtime inference optimization |
-| **Software Version** | V1.0.0 |
+| Product Name | Kunpeng BoostKit |
+| Product Version | 26.3.0 |
+| Software Name | Kunpeng ONNX Runtime inference optimization |
+| Software Version | V1.0.0 |
 
 ### OS and CPU Compatibility
 
@@ -65,6 +65,7 @@ None
 | Feature Introduction | Describes the features and optimizations of Kunpeng ONNX Runtime based on open-source ONNX Runtime. | Open-source repository |
 | Quick Start | Provides a quick start guide for Kunpeng ONNX Runtime. | Open-source repository |
 | API Reference | Provides API usage instructions for Kunpeng ONNX Runtime. | Open-source repository |
+| FAQs and Troubleshooting Cases | Provides frequently asked questions and troubleshooting cases for Kunpeng ONNX Runtime. | Open-source repository |
 
 ### Obtaining Documentation
 

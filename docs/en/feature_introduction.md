@@ -1,6 +1,6 @@
 # Feature Introduction
 
-<!-- md-trans-meta sourceCommit=c020bdb62acb53e4224a27aecdcce6019c4e8cd5 translatedAt=2026-11-11T08:58:34.403Z pushedAt=2026-11-12T01:07:09.484Z -->
+<!-- md-trans-meta sourceCommit=eac733aa61bca3e6ade31a9e070dfc67cc048a88 translatedAt=2026-11-30T08:58:34.403Z pushedAt=2026-12-01T01:07:09.484Z -->
 
 This document describes the graph optimization and parallel scheduling optimization of Kunpeng ONNX Runtime. It focuses on principle explanation and is intended for technical decision-makers and R&D personnel who need to evaluate the value of the optimizations.
 
@@ -17,7 +17,8 @@ Kunpeng ONNX Runtime currently supports the following operators:
 - FusedBatchMatmulAdd
 - FusedMaskedMul
 
-> **NOTE:** The models to which the preceding operator optimizations apply must contain, in the computational graph, a subgraph structure matching at least one of the preceding fused operators. Otherwise, applying the preceding graph optimizations yields no benefit.
+>![note](./public_sys-resources/icon-note.gif) **NOTE:**
+>The models to which the preceding operator optimizations apply must contain, in the computational graph, a subgraph structure matching at least one of the preceding fused operators. Otherwise, applying the preceding graph optimizations yields no benefit.
 
 ### Implementation Principles
 
@@ -34,7 +35,7 @@ Subgraph identification and fusion are implemented through `ApplyImpl`. The impl
 
 **Figure 1** ONNX Runtime graph optimization process <a id="onnx-runtime-graph-optimization-process"></a>
 
-![](figures/graph-compilation-optimization-flow.png "ONNX Runtime graph optimization process")
+!["ONNX Runtime graph optimization process: After an ONNX model is loaded, graph optimization is enabled and four levels of optimization are performed in sequence before the model is assigned to the execution provider."](figures/graph-compilation-optimization-flow.png)
 
 ### Fused Operators
 
@@ -56,7 +57,7 @@ $$
 
 **Figure 2** LayerNormalization <a id="LayerNormalization"></a>
 
-![](figures/Layernorm.png "LayerNormalization")
+!["LayerNormalization: In the blue box on the left, a computational subgraph starts from the MatMul and Add results. The output of Add splits into three paths: one computes the mean through ReduceMean; one completes variance and normalization through Sub, Mul, ReduceMean, ReduceMean, Add, Sqrt, Reciprocal, and Mul; and the third is multiplied by the normalization result through Mul and then merged with another Mul path through the final Add before output. The arrow on the right points to a LayerNormalization node."](figures/Layernorm.png)
 
 **FusedTensordotMatmul**
 
@@ -64,7 +65,7 @@ The subgraph of FusedTensordotMatmul is shown in [**Figure 3** FusedTensordotMat
 
 **Figure 3** FusedTensordotMatmul <a id="FusedTensordotMatmul"></a>
 
-![](figures/FusedTensordotMatmul.png "FusedTensordotMatmul")
+!["FusedTensordotMatmul: The blue box contains two paths. One goes through Transpose, Reshape, and Matmul; the other goes through Shape and Cast and then splits into two branches of Gather, ReduceProd, Unsqueeze, Concat, and Cast, which merge into two Reshape operations respectively. The Matmul result is output after another Reshape. The arrow on the right points to a FusedTensordotMatmul node."](figures/FusedTensordotMatmul.png)
 
 **KdnnFusedAttention**
 
@@ -72,7 +73,7 @@ The subgraph of KdnnFusedAttention is shown in [**Figure 4** KdnnFusedAttention]
 
 **Figure 4** KdnnFusedAttention <a id="KdnnFusedAttention"></a>
 
-![](figures/KdnnFusedAttention.png "KdnnFusedAttention")
+!["KdnnFusedAttention: Q and K pass through Reshape/Transpose respectively into the first Matmul, whose result passes through Mul/Div, Add, and Softmax in sequence into the second Matmul. V passes through Reshape/Transpose and then enters the second Matmul, whose output is delivered through Reshape/Transpose. The arrow below points to a KdnnFusedAttention node."](figures/KdnnFusedAttention.png)
 
 **FusedBatchMatmulAdd**
 
@@ -96,7 +97,7 @@ The subgraph of FusedBatchMatmulAdd is shown in [**Figure 5** FusedBatchMatmulAd
 
 **Figure 5** FusedBatchMatmulAdd <a id="FusedBatchMatmulAdd"></a>
 
-![](figures/FusedBatchMatmulAdd.png "FusedBatchMatmulAdd")
+!["FusedBatchMatmulAdd: Data and weight enter Matmul, and the result and bias are input to Add and then output. The arrow below points to a FusedBatchMatmulAdd node."](figures/FusedBatchMatmulAdd.png)
 
 **FusedMaskedMul**
 
@@ -104,7 +105,7 @@ The subgraph of FusedMaskedMul is shown in [**Figure 6** FusedMaskedMul](#FusedM
 
 **Figure 6** FusedMaskedMul <a id="FusedMaskedMul"></a>
 
-![](figures/FusedMaskedMul.png "FusedMaskedMul")
+!["FusedMaskedMul: ids pass through Equal, Not, Cast, Unsqueeze, and Tile in sequence to generate a mask, which is multiplied with data by Mul and then output. The arrow below points to a FusedMaskedMul node."](figures/FusedMaskedMul.png)
 
 ## ONNX Runtime Parallel Scheduling Optimization
 
@@ -118,15 +119,15 @@ Assume that there is an operator execution graph as shown in [**Figure 7** Infer
 
 **Figure 7** Inference graph <a id="inference-graph"></a>
 
-![](figures/Inference.png "Inference graph")
+!["Inference graph: A branches to B and C at the same time, and inference finally produces D."](figures/Inference.png)
 
 **Figure 8** Serial execution graph <a id="serial-execution-graph"></a>
 
-![](figures/Serial.png "Serial execution graph")
+!["Serial execution graph: A to B to C to D"](figures/Serial.png)
 
 **Figure 9** Parallel execution graph <a id="parallel-execution-graph"></a>
 
-![](figures/Parallel.png "Parallel execution graph")
+!["Parallel execution graph: A to B to D, with C executed at the same time"](figures/Parallel.png)
 
 The scheduler uses the graph topology as the basis for scheduling and maintains an input dependency count for each node. Root nodes are directly enqueued into the ready queue. Multiple worker threads pull nodes from the shared ready queue for concurrent execution using a hybrid spin-wait policy. After a node completes, the reference count of its downstream nodes is atomically decremented, and when the count reaches zero, the downstream nodes are immediately enqueued, enabling fine-grained pipeline-style parallel scheduling across the entire graph.
 
