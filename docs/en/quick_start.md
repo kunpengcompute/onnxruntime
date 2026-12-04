@@ -1,6 +1,6 @@
 # Quick Start
 
-<!-- md-trans-meta sourceCommit=c020bdb62acb53e4224a27aecdcce6019c4e8cd5 translatedAt=2026-11-11T08:58:34.403Z pushedAt=2026-11-12T01:07:09.484Z -->
+<!-- md-trans-meta sourceCommit=6747645638c557559cba85f570f0dfe27c8bf2ba translatedAt=2026-11-30T08:58:34.403Z pushedAt=2026-12-01T01:07:09.484Z -->
 
 This document is a quick start guide for Kunpeng ONNX Runtime. It is intended for developers who have completed the build and installation and want to quickly run inference.
 

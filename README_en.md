@@ -1,8 +1,10 @@
 # Introduction to Kunpeng ONNX Runtime
 
-<!-- md-trans-meta sourceCommit=c020bdb62acb53e4224a27aecdcce6019c4e8cd5 translatedAt=2026-11-11T08:58:34.403Z pushedAt=2026-11-12T01:07:09.484Z -->
+<!-- md-trans-meta sourceCommit=ae2d8434de43e423ba87b64d8d74e1156bbc446d translatedAt=2026-11-30T08:58:34.403Z pushedAt=2026-12-01T01:07:09.484Z -->
 
-English|[简体中文](./README.md)
+[简体中文](./README.md)|English
+
+This document describes the performance optimizations of Kunpeng ONNX Runtime in graph fusion, operator execution, and operator scheduling, and applies to high-performance inference acceleration extension scenarios.
 
 ## Latest News
 
@@ -45,13 +47,14 @@ For details about version updates of Kunpeng ONNX Runtime, see [Release Notes](.
 
 ## Learning Documents
 
-| Learning Resource | Description |
-| ------------ | --------------------------------- |
+| Document Name | Description |
+| ---------| ---------|
 | [Release Notes](./docs/en/release_notes.md) | Provides basic information and feature update information about each release of Kunpeng ONNX Runtime. |
 | [Feature Introduction](./docs/en/feature_introduction.md) | Describes the features and optimizations of Kunpeng ONNX Runtime based on open-source ONNX Runtime. |
 | [Installation Guide](./docs/en/installation_guide.md) | Provides instructions for building and installing Kunpeng ONNX Runtime. |
 | [Quick Start](./docs/en/quick_start.md) | Provides a quick start guide for Kunpeng ONNX Runtime. |
 | [API Reference](./docs/en/api_reference.md) | Provides API usage instructions for Kunpeng ONNX Runtime. |
+| [FAQs and Troubleshooting Cases](./docs/en/faq.md) | Provides frequently asked questions and troubleshooting cases for Kunpeng ONNX Runtime. |
 
 ## Disclaimer
 

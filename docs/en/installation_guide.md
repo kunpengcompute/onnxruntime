@@ -1,6 +1,6 @@
 # Installation Guide
 
-<!-- md-trans-meta sourceCommit=c020bdb62acb53e4224a27aecdcce6019c4e8cd5 translatedAt=2026-11-11T08:58:34.403Z pushedAt=2026-11-12T01:07:09.484Z -->
+<!-- md-trans-meta sourceCommit=0f212a39990f73101b63489590bc0d72a3ea7a31 translatedAt=2026-11-30T08:58:34.403Z pushedAt=2026-12-01T01:07:09.484Z -->
 
 This document provides the source code compilation and installation method for Kunpeng ONNX Runtime, organized in the order of preparing the environment, obtaining dependencies, compiling, and verifying, and is intended for O&M and build personnel responsible for environment setup.
 
@@ -30,14 +30,32 @@ The verified OSs are shown in [**Table 2** OS requirements](#os-requirements).
 
 **Software Requirements**
 
-The verified software dependency environment is shown in [**Table 3** Software requirements](#software-requirements).
+The verified software dependency environment is shown in [**Table 3** Software requirements](#software-requirements). The Python version provided by the system might be too early. To avoid system exceptions caused by directly replacing the system Python, install a Python version that matches ONNX Runtime in a Miniconda virtual environment for ONNX Runtime inference. Refer to the following commands to install Miniconda.
+
+```bash
+# Download Miniconda
+wget https://mirrors.tuna.tsinghua.edu.cn/anaconda/miniconda/Miniconda3-latest-Linux-x86_64.sh -O ~/miniconda.sh
+# Install Miniconda
+bash ~/miniconda.sh -b -u -p ~/miniconda3
+# Initialize
+source ~/miniconda3/bin/activate
+# Create the virtual environment myconda
+conda create -n myconda python=3.13.18 -y
+# Activate the conda environment
+conda activate myconda
+# Install CMake
+conda install -c conda-forge cmake=3.30.3
+# Install NumPy
+pip install numpy=2.5.3
+```
 
 **Table 3** Software requirements<a id="software-requirements"></a>
 
 | Item | Version | Description | Download |
 | ---- | ---- | ---- | ---- |
-| Python | 3.13.18 | Python is an auxiliary tool in the ONNX Runtime build process; it automatically downloads dependencies and configures the environment. | Install from the Yum source. |
-| CMake | 3.30.3  | CMake is the build tool for ONNX Runtime, and CMake version 3.28.3 or later is required. | Install from the Yum source. |
+| Python | 3.13.18 | Python is an auxiliary tool in the ONNX Runtime build process; it automatically downloads dependencies and configures the environment. | Install in a Conda virtual environment. |
+| CMake | 3.30.3  | CMake is the build tool for ONNX Runtime, and CMake version 3.28.3 or later is required. | Install in a Conda virtual environment. |
+| NumPy | 2.5.3 | NumPy (Numerical Python) is the underlying core library for Python scientific computing, and NumPy version 2.0.0 or later is required. | Install using pip. |
 | GCC/G++ | 12.3.1  | GCC (GNU Compiler Collection) is a programming language compiler. | Install from the Yum source. |
 
 ## Preparing Feature Dependencies
@@ -57,8 +75,8 @@ To check whether a package is incomplete due to network or device problems durin
 Integrity is verified by comparing the checksum recorded in the verification file with the package checksum calculated manually. If the two values are the same, the file is complete. Otherwise, the file integrity is compromised. Obtain the package again.<br>
 Before verifying package integrity, prepare the following files.
 
-> ![icon note](public_sys-resources/icon-note.gif) **NOTE**
-> In the following package `BoostKit-boostcore-kdnn_xxx.zip`, replace the placeholder `xxx` with the actual version.
+>![icon note](public_sys-resources/icon-note.gif) **NOTE**
+>In the following package `BoostKit-boostcore-kdnn_xxx.zip`, replace the placeholder `xxx` with the actual version.
 
 - Package: `BoostKit-boostcore-kdnn_xxx.zip`
 - Verification file: .sha256 file with the same name
@@ -69,15 +87,15 @@ The procedure for verifying file integrity is as follows:
 
    - On Linux, run:
 
-        ```bash
+      ```bash
       sha256sum BoostKit-boostcore-kdnn_xxx.zip
       ```
 
    - On Windows, run:
 
-        ```bash
-       certutil -hashfile BoostKit-boostcore-kdnn_xxx.zip SHA256
-       ```
+      ```bash
+      certutil -hashfile BoostKit-boostcore-kdnn_xxx.zip SHA256
+      ```
 
       After the command is executed, the checksum is output.
 
@@ -119,11 +137,27 @@ The procedure for verifying file integrity is as follows:
    ```bash
    export ORT_PATH=/path/to/onnxruntime
    mkdir -p $ORT_PATH/onnxruntime/core/kdnn/out
+   mkdir -p $ORT_PATH/onnxruntime/core/kdnn/out/lib
    cp -r /usr/local/kdnn/include $ORT_PATH/onnxruntime/core/kdnn/out
-   cp -r /usr/local/kdnn/lib $ORT_PATH/onnxruntime/core/kdnn/out
+   cp -r /usr/local/kdnn/lib/omp/* $ORT_PATH/onnxruntime/core/kdnn/out/lib
    ```
 
 4. Build and install ONNX Runtime.
+
+   Before building, configure the build dependencies. The ONNX Runtime wheel package depends on the following packages.
+
+   - packaging: used to build the wheel package.
+   - wheel: used to install the wheel package.
+   - setuptools: used to build the wheel package.
+
+   ```bash
+   # Check whether the dependency packages are installed
+   pip show packaging wheel setuptools
+   # If they are not installed, run the following command to install them
+   pip install packaging wheel setuptools
+   ```
+
+   Build and install ONNX Runtime.
 
    ```bash
    # Build ONNX Runtime.
@@ -149,13 +183,13 @@ The procedure for verifying file integrity is as follows:
 
    ```bash
    yum install cmake ninja-build protobuf-devel protobuf-compiler \
+         gtest-devel unzip rpm cpio \
          gcc gcc-c++ python3-devel numactl \
          llvm-toolset-20-llvm llvm-toolset-20-llvm-devel \
          llvm-toolset-20-llvm-libs llvm-toolset-20-llvm-static \
          llvm-toolset-20-llvm-mlir llvm-toolset-20-llvm-mlir-devel \
          llvm-toolset-20-llvm-mlir-static llvm-toolset-20-python3-mlir \
          llvm-toolset-20-clang
-   pip install numpy
    ```
 
 2. Obtain the ANNC source code.
@@ -178,7 +212,7 @@ The procedure for verifying file integrity is as follows:
    ```bash
    export ORT_PATH=/path/to/onnxruntime
    export ANNC_ONNXRUNTIME_INCLUDE_DIR=$ORT_PATH/include/onnxruntime/core/session
-   export ANNC_EP_ORT_BUILD_TREE=$ORT_PATH/build/Release
+   export ANNC_EP_ORT_BUILD_TREE=$ORT_PATH/build/Linux/Release
    export ANNC_MLAS_INCLUDE_DIR=$ORT_PATH/onnxruntime/core/mlas/inc
 
    ./build.sh --no-install-deps \
