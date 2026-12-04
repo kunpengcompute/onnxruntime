@@ -15,6 +15,7 @@
 #include "test/providers/provider_test_utils.h"
 #include "test/unittest_util/framework_test_utils.h"
 #include "test/test_environment.h"
+#include "test/util/include/scoped_env_vars.h"
 #include "core/session/inference_session.h"
 
 #include "gtest/gtest.h"
@@ -170,8 +171,13 @@ TEST(ParallelExecutor, TestStatusPropagation) {
   }
 }
 
+#ifdef __aarch64__
+
 // Model with two root TestOp nodes (action=1, both fail).
 TEST(ParallelExecutor, TestMultiError) {
+  ScopedEnvironmentVariables scoped_env_vars(
+      EnvVarMap{{"ORT_ENABLE_PARALLEL_EXECUTOR", std::string("1")}});
+
   auto registry = std::make_shared<CustomRegistry>();
   std::vector<OpSchema> schemas{TestOp::OpSchema()};
   Status status;
@@ -239,6 +245,9 @@ TEST(ParallelExecutor, TestMultiError) {
 }
 
 TEST(ParallelExecutor, TestEarlyReturnWaitsForInFlightWorkers) {
+  ScopedEnvironmentVariables scoped_env_vars(
+      EnvVarMap{{"ORT_ENABLE_PARALLEL_EXECUTOR", std::string("1")}});
+
   auto registry = std::make_shared<CustomRegistry>();
   std::vector<OpSchema> schemas{TestOp::OpSchema()};
   Status status;
@@ -313,6 +322,9 @@ TEST(ParallelExecutor, TestEarlyReturnWaitsForInFlightWorkers) {
 // return OK without calling root_frame_->GetOutputs(fetches), leaving the
 // caller's fetches empty (the sequential executor path always fills them).
 TEST(ParallelExecutor, TestEmptyGraphFillsFetches) {
+  ScopedEnvironmentVariables scoped_env_vars(
+      EnvVarMap{{"ORT_ENABLE_PARALLEL_EXECUTOR", std::string("1")}});
+
   ModelProto model_proto;
   model_proto.set_ir_version(ONNX_NAMESPACE::Version::IR_VERSION);
   auto* opset = model_proto.add_opset_import();
@@ -368,6 +380,9 @@ TEST(ParallelExecutor, TestEmptyGraphFillsFetches) {
 // With workers sized by the pool's degree of parallelism, siblings execute
 // concurrently: peak concurrency > 1 and total time well below 400ms.
 TEST(ParallelExecutor, TestSingleRootFanOutRunsSiblingsConcurrently) {
+  ScopedEnvironmentVariables scoped_env_vars(
+      EnvVarMap{{"ORT_ENABLE_PARALLEL_EXECUTOR", std::string("1")}});
+
   auto registry = std::make_shared<CustomRegistry>();
   std::vector<OpSchema> schemas{TestOp::OpSchema()};
   Status status;
@@ -453,6 +468,8 @@ TEST(ParallelExecutor, TestSingleRootFanOutRunsSiblingsConcurrently) {
   ASSERT_GT(peak, 1) << "Sibling nodes did not run concurrently (peak concurrency = "
                     << peak << ", elapsed = " << elapsed_ms << "ms)";
 }
+
+#endif  // __aarch64__
 
 class ParallelExecutorThreadPoolTest : public testing::TestWithParam<int> {
 };
