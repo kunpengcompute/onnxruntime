@@ -1,5 +1,5 @@
 diff --git a/cmake/CMakeLists.txt b/cmake/CMakeLists.txt
-index 83d1751..57452dd 100644
+index 83d1751e55..57452ddcf7 100644
 --- a/cmake/CMakeLists.txt
 +++ b/cmake/CMakeLists.txt
 @@ -1,3 +1,6 @@
@@ -56,7 +56,7 @@ index 83d1751..57452dd 100644
  # onnxruntime.cmake which will be included next.
  
 diff --git a/cmake/external/onnxruntime_external_deps.cmake b/cmake/external/onnxruntime_external_deps.cmake
-index be0abc9..bbdfc24 100644
+index be0abc980b..bbdfc24b7a 100644
 --- a/cmake/external/onnxruntime_external_deps.cmake
 +++ b/cmake/external/onnxruntime_external_deps.cmake
 @@ -1,3 +1,6 @@
@@ -87,7 +87,7 @@ index be0abc9..bbdfc24 100644
    message(STATUS "Aliasing ONNX::onnx to onnx")
    add_library(onnx ALIAS ONNX::onnx)
 diff --git a/cmake/onnxruntime.cmake b/cmake/onnxruntime.cmake
-index dfad20b..a2c08b5 100644
+index dfad20bd22..a2c08b5daf 100644
 --- a/cmake/onnxruntime.cmake
 +++ b/cmake/onnxruntime.cmake
 @@ -1,3 +1,6 @@
@@ -106,7 +106,7 @@ index dfad20b..a2c08b5 100644
    ${PROVIDERS_AZURE}
    ${PROVIDERS_INTERNAL_TESTING}
 diff --git a/cmake/onnxruntime_fuzz_test.cmake b/cmake/onnxruntime_fuzz_test.cmake
-index 2935b58..ff15eb8 100644
+index 2935b58ffa..ff15eb8ae7 100644
 --- a/cmake/onnxruntime_fuzz_test.cmake
 +++ b/cmake/onnxruntime_fuzz_test.cmake
 @@ -1,3 +1,6 @@
@@ -133,7 +133,7 @@ index 2935b58..ff15eb8 100644
      add_custom_command(TARGET onnxruntime_security_fuzz POST_BUILD
          COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:onnxruntime>  $<TARGET_FILE_DIR:onnxruntime_security_fuzz>
 diff --git a/cmake/onnxruntime_graph.cmake b/cmake/onnxruntime_graph.cmake
-index fba1a68..5ad313a 100644
+index fba1a680bb..5ad313ad5d 100644
 --- a/cmake/onnxruntime_graph.cmake
 +++ b/cmake/onnxruntime_graph.cmake
 @@ -1,3 +1,6 @@
@@ -155,7 +155,7 @@ index fba1a68..5ad313a 100644
  add_dependencies(onnxruntime_graph onnx_proto flatbuffers::flatbuffers)
  onnxruntime_add_include_to_target(onnxruntime_graph onnxruntime_common ${WIL_TARGET} onnx onnx_proto ${PROTOBUF_LIB} flatbuffers::flatbuffers safeint_interface Boost::mp11)
 diff --git a/cmake/onnxruntime_optimizer.cmake b/cmake/onnxruntime_optimizer.cmake
-index c4aa2c5..8ba4799 100644
+index c4aa2c522b..8ba4799b06 100644
 --- a/cmake/onnxruntime_optimizer.cmake
 +++ b/cmake/onnxruntime_optimizer.cmake
 @@ -1,3 +1,6 @@
@@ -176,7 +176,7 @@ index c4aa2c5..8ba4799 100644
  onnxruntime_add_include_to_target(onnxruntime_optimizer onnxruntime_common onnxruntime_framework onnx onnx_proto ${PROTOBUF_LIB} flatbuffers::flatbuffers Boost::mp11 safeint_interface)
  target_include_directories(onnxruntime_optimizer PRIVATE ${ONNXRUNTIME_ROOT})
 diff --git a/cmake/onnxruntime_providers.cmake b/cmake/onnxruntime_providers.cmake
-index 8190ea7..b7b675a 100644
+index 8190ea7883..b7b675a430 100644
 --- a/cmake/onnxruntime_providers.cmake
 +++ b/cmake/onnxruntime_providers.cmake
 @@ -1,3 +1,6 @@
@@ -209,7 +209,7 @@ index 8190ea7..b7b675a 100644
 +  file(REMOVE "${CMAKE_CURRENT_BINARY_DIR}/kdnn_coverage_sources.txt")
 +endif()
 diff --git a/cmake/onnxruntime_providers_cpu.cmake b/cmake/onnxruntime_providers_cpu.cmake
-index f6efcb3..1baa149 100644
+index f6efcb3fad..1baa149950 100644
 --- a/cmake/onnxruntime_providers_cpu.cmake
 +++ b/cmake/onnxruntime_providers_cpu.cmake
 @@ -1,3 +1,6 @@
@@ -233,7 +233,7 @@ index f6efcb3..1baa149 100644
  endif()
 diff --git a/cmake/onnxruntime_providers_kdnn.cmake b/cmake/onnxruntime_providers_kdnn.cmake
 new file mode 100644
-index 0000000..4659998
+index 0000000000..4659998710
 --- /dev/null
 +++ b/cmake/onnxruntime_providers_kdnn.cmake
 @@ -0,0 +1,98 @@
@@ -336,7 +336,7 @@ index 0000000..4659998
 +endif()
 +install(FILES ${KDNN_RUNTIME_LIBRARIES} DESTINATION ${CMAKE_INSTALL_LIBDIR})
 diff --git a/cmake/onnxruntime_python.cmake b/cmake/onnxruntime_python.cmake
-index 39985b2..575d781 100644
+index 39985b23da..575d781889 100644
 --- a/cmake/onnxruntime_python.cmake
 +++ b/cmake/onnxruntime_python.cmake
 @@ -1,3 +1,6 @@
@@ -365,7 +365,7 @@ index 39985b2..575d781 100644
 +      $<TARGET_FILE_DIR:${build_output_target}>/onnxruntime/capi/)
 +endif()
 diff --git a/cmake/onnxruntime_unittests.cmake b/cmake/onnxruntime_unittests.cmake
-index 7f361aa..227842a 100644
+index 7f361aa639..227842a14e 100644
 --- a/cmake/onnxruntime_unittests.cmake
 +++ b/cmake/onnxruntime_unittests.cmake
 @@ -1,3 +1,6 @@
@@ -417,10 +417,10 @@ index 7f361aa..227842a 100644
    if (MSVC)
 diff --git a/cmake/patches/onnx/vendor/onnx/defs/nn/defs.cc b/cmake/patches/onnx/vendor/onnx/defs/nn/defs.cc
 new file mode 100644
-index 0000000..3d4a0b1
+index 0000000000..dcce03d55e
 --- /dev/null
 +++ b/cmake/patches/onnx/vendor/onnx/defs/nn/defs.cc
-@@ -0,0 +1,3716 @@
+@@ -0,0 +1,3729 @@
 +// Copyright (c) Huawei Technologies Co., Ltd. 2026.
 +// Licensed under the MIT License.
 +
@@ -1566,6 +1566,19 @@ index 0000000..3d4a0b1
 +        return;
 +      }
 +      kernel_shape.push_back(second_input_shape.dim(i).dim_value());
++    }
++    // Reject weight/input spatial-rank mismatch; prevents OOB read of
++    // effective_kernel_shape in the auto_pad and default output-shape paths below.
++    // (Reason: kernel_shape derived from W's spatial dims may be shorter than
++    // n_input_dims; later loops index by n_input_dims. Mirrors the guard already
++    // present in convPoolShapeInference.)
++    if (kernel_shape.size() != n_input_dims) {
++      fail_shape_inference(
++          "Number of spatial dimensions in the weight tensor (",
++          kernel_shape.size(),
++          ") does not match the number of spatial dimensions in the input tensor (",
++          n_input_dims,
++          ").");
 +    }
 +  }
 +
@@ -4139,10 +4152,10 @@ index 0000000..3d4a0b1
 +} // namespace ONNX_NAMESPACE
 diff --git a/cmake/patches/onnx/vendor/onnx/defs/nn/old.cc b/cmake/patches/onnx/vendor/onnx/defs/nn/old.cc
 new file mode 100644
-index 0000000..5572dd2
+index 0000000000..254e05320d
 --- /dev/null
 +++ b/cmake/patches/onnx/vendor/onnx/defs/nn/old.cc
-@@ -0,0 +1,4538 @@
+@@ -0,0 +1,4564 @@
 +// Copyright (c) Huawei Technologies Co., Ltd. 2026.
 +// Licensed under the MIT License.
 +
@@ -4802,6 +4815,19 @@ index 0000000..5572dd2
 +        return;
 +      }
 +      kernel_shape.push_back(second_input_shape.dim(i).dim_value());
++    }
++    // Reject weight/input spatial-rank mismatch; prevents OOB read of
++    // effective_kernel_shape in the auto_pad and default output-shape paths below.
++    // (Reason: kernel_shape derived from W's spatial dims may be shorter than
++    // n_input_dims; later loops index by n_input_dims. Mirrors the guard already
++    // present in convPoolShapeInference.)
++    if (kernel_shape.size() != n_input_dims) {
++      fail_shape_inference(
++          "Number of spatial dimensions in the weight tensor (",
++          kernel_shape.size(),
++          ") does not match the number of spatial dimensions in the input tensor (",
++          n_input_dims,
++          ").");
 +    }
 +  }
 +
@@ -7142,6 +7168,19 @@ index 0000000..5572dd2
 +      }
 +      kernel_shape.push_back(second_input_shape.dim(i).dim_value());
 +    }
++    // Reject weight/input spatial-rank mismatch; prevents OOB read of
++    // effective_kernel_shape in the auto_pad and default output-shape paths below.
++    // (Reason: kernel_shape derived from W's spatial dims may be shorter than
++    // n_input_dims; later loops index by n_input_dims. Mirrors the guard already
++    // present in convPoolShapeInference.)
++    if (kernel_shape.size() != n_input_dims) {
++      fail_shape_inference(
++          "Number of spatial dimensions in the weight tensor (",
++          kernel_shape.size(),
++          ") does not match the number of spatial dimensions in the input tensor (",
++          n_input_dims,
++          ").");
++    }
 +  }
 +
 +  std::vector<int64_t> effective_kernel_shape = kernel_shape;
@@ -8682,7 +8721,7 @@ index 0000000..5572dd2
 +        }));
 +} // namespace ONNX_NAMESPACE
 diff --git a/include/onnxruntime/core/graph/constants.h b/include/onnxruntime/core/graph/constants.h
-index e925692..589a70f 100644
+index e925692640..589a70f772 100644
 --- a/include/onnxruntime/core/graph/constants.h
 +++ b/include/onnxruntime/core/graph/constants.h
 @@ -1,3 +1,6 @@
@@ -8707,7 +8746,7 @@ index e925692..589a70f 100644
  constexpr const char* kCudaExecutionProvider = "CUDAExecutionProvider";
  constexpr const char* kCudaPluginExecutionProvider = "CudaPluginExecutionProvider";
 diff --git a/include/onnxruntime/core/session/onnxruntime_c_api.h b/include/onnxruntime/core/session/onnxruntime_c_api.h
-index ad058a5..c4e6672 100644
+index ad058a5ba9..c4e6672497 100644
 --- a/include/onnxruntime/core/session/onnxruntime_c_api.h
 +++ b/include/onnxruntime/core/session/onnxruntime_c_api.h
 @@ -1,3 +1,6 @@
@@ -8739,7 +8778,7 @@ index ad058a5..c4e6672 100644
     *   "backend_type": Type of QNN backend. Specifies a backend path that is the associated QNN backend library file
     *      name. E.g., given backend type "htp", on Windows, the backend path would be "QnnHtp.dll", and on other
 diff --git a/onnxruntime/core/providers/get_execution_providers.cc b/onnxruntime/core/providers/get_execution_providers.cc
-index 59bfd17..e247555 100644
+index 59bfd17a84..e24755578c 100644
 --- a/onnxruntime/core/providers/get_execution_providers.cc
 +++ b/onnxruntime/core/providers/get_execution_providers.cc
 @@ -1,3 +1,6 @@
@@ -8766,7 +8805,7 @@ index 59bfd17..e247555 100644
          {
 diff --git a/onnxruntime/core/providers/kdnn/attention/attention_adapter.cc b/onnxruntime/core/providers/kdnn/attention/attention_adapter.cc
 new file mode 100644
-index 0000000..c08a67d
+index 0000000000..c08a67d052
 --- /dev/null
 +++ b/onnxruntime/core/providers/kdnn/attention/attention_adapter.cc
 @@ -0,0 +1,111 @@
@@ -8883,7 +8922,7 @@ index 0000000..c08a67d
 +}  // namespace onnxruntime::kdnn
 diff --git a/onnxruntime/core/providers/kdnn/attention/attention_adapter.h b/onnxruntime/core/providers/kdnn/attention/attention_adapter.h
 new file mode 100644
-index 0000000..1e1a076
+index 0000000000..1e1a0764b5
 --- /dev/null
 +++ b/onnxruntime/core/providers/kdnn/attention/attention_adapter.h
 @@ -0,0 +1,31 @@
@@ -8920,7 +8959,7 @@ index 0000000..1e1a076
 +}  // namespace onnxruntime::kdnn
 diff --git a/onnxruntime/core/providers/kdnn/attention/kdnn_fused_attention.cc b/onnxruntime/core/providers/kdnn/attention/kdnn_fused_attention.cc
 new file mode 100644
-index 0000000..da3a1ec
+index 0000000000..da3a1ec23b
 --- /dev/null
 +++ b/onnxruntime/core/providers/kdnn/attention/kdnn_fused_attention.cc
 @@ -0,0 +1,229 @@
@@ -9155,7 +9194,7 @@ index 0000000..da3a1ec
 +}  // namespace onnxruntime
 diff --git a/onnxruntime/core/providers/kdnn/attention/kdnn_fused_attention.h b/onnxruntime/core/providers/kdnn/attention/kdnn_fused_attention.h
 new file mode 100644
-index 0000000..5d12de8
+index 0000000000..5d12de897f
 --- /dev/null
 +++ b/onnxruntime/core/providers/kdnn/attention/kdnn_fused_attention.h
 @@ -0,0 +1,32 @@
@@ -9193,7 +9232,7 @@ index 0000000..5d12de8
 +}  // namespace onnxruntime
 diff --git a/onnxruntime/core/providers/kdnn/common/kdnn_threadpool.h b/onnxruntime/core/providers/kdnn/common/kdnn_threadpool.h
 new file mode 100644
-index 0000000..f499826
+index 0000000000..f499826689
 --- /dev/null
 +++ b/onnxruntime/core/providers/kdnn/common/kdnn_threadpool.h
 @@ -0,0 +1,108 @@
@@ -9307,7 +9346,7 @@ index 0000000..f499826
 +#endif  // defined(USE_KDNN)
 diff --git a/onnxruntime/core/providers/kdnn/fusion/attention_capability.cc b/onnxruntime/core/providers/kdnn/fusion/attention_capability.cc
 new file mode 100644
-index 0000000..4ee0a0b
+index 0000000000..4ee0a0b7f7
 --- /dev/null
 +++ b/onnxruntime/core/providers/kdnn/fusion/attention_capability.cc
 @@ -0,0 +1,40 @@
@@ -9353,7 +9392,7 @@ index 0000000..4ee0a0b
 +}  // namespace onnxruntime::kdnn
 diff --git a/onnxruntime/core/providers/kdnn/fusion/attention_matcher.cc b/onnxruntime/core/providers/kdnn/fusion/attention_matcher.cc
 new file mode 100644
-index 0000000..730726e
+index 0000000000..730726e71f
 --- /dev/null
 +++ b/onnxruntime/core/providers/kdnn/fusion/attention_matcher.cc
 @@ -0,0 +1,231 @@
@@ -9590,7 +9629,7 @@ index 0000000..730726e
 +}  // namespace onnxruntime::kdnn
 diff --git a/onnxruntime/core/providers/kdnn/fusion/attention_matcher.h b/onnxruntime/core/providers/kdnn/fusion/attention_matcher.h
 new file mode 100644
-index 0000000..490fd7b
+index 0000000000..490fd7bc87
 --- /dev/null
 +++ b/onnxruntime/core/providers/kdnn/fusion/attention_matcher.h
 @@ -0,0 +1,25 @@
@@ -9621,7 +9660,7 @@ index 0000000..490fd7b
 +}  // namespace onnxruntime::kdnn
 diff --git a/onnxruntime/core/providers/kdnn/kdnn_execution_provider.cc b/onnxruntime/core/providers/kdnn/kdnn_execution_provider.cc
 new file mode 100644
-index 0000000..6613ae6
+index 0000000000..6613ae62ff
 --- /dev/null
 +++ b/onnxruntime/core/providers/kdnn/kdnn_execution_provider.cc
 @@ -0,0 +1,54 @@
@@ -9681,7 +9720,7 @@ index 0000000..6613ae6
 +}  // namespace onnxruntime
 diff --git a/onnxruntime/core/providers/kdnn/kdnn_execution_provider.h b/onnxruntime/core/providers/kdnn/kdnn_execution_provider.h
 new file mode 100644
-index 0000000..3afcc1f
+index 0000000000..3afcc1fe31
 --- /dev/null
 +++ b/onnxruntime/core/providers/kdnn/kdnn_execution_provider.h
 @@ -0,0 +1,28 @@
@@ -9715,7 +9754,7 @@ index 0000000..3afcc1f
 +}  // namespace onnxruntime
 diff --git a/onnxruntime/core/providers/kdnn/kdnn_kernel_registry.cc b/onnxruntime/core/providers/kdnn/kdnn_kernel_registry.cc
 new file mode 100644
-index 0000000..e5278ba
+index 0000000000..e5278ba35d
 --- /dev/null
 +++ b/onnxruntime/core/providers/kdnn/kdnn_kernel_registry.cc
 @@ -0,0 +1,18 @@
@@ -9739,7 +9778,7 @@ index 0000000..e5278ba
 +}  // namespace onnxruntime::kdnn
 diff --git a/onnxruntime/core/providers/kdnn/kdnn_kernel_registry.h b/onnxruntime/core/providers/kdnn/kdnn_kernel_registry.h
 new file mode 100644
-index 0000000..9fa5f39
+index 0000000000..9fa5f39bfd
 --- /dev/null
 +++ b/onnxruntime/core/providers/kdnn/kdnn_kernel_registry.h
 @@ -0,0 +1,12 @@
@@ -9757,7 +9796,7 @@ index 0000000..9fa5f39
 +}  // namespace onnxruntime::kdnn
 diff --git a/onnxruntime/core/providers/kdnn/kdnn_provider_factory.cc b/onnxruntime/core/providers/kdnn/kdnn_provider_factory.cc
 new file mode 100644
-index 0000000..bc50a5c
+index 0000000000..bc50a5caa4
 --- /dev/null
 +++ b/onnxruntime/core/providers/kdnn/kdnn_provider_factory.cc
 @@ -0,0 +1,20 @@
@@ -9783,7 +9822,7 @@ index 0000000..bc50a5c
 +}  // namespace onnxruntime
 diff --git a/onnxruntime/core/providers/kdnn/kdnn_provider_factory_creator.h b/onnxruntime/core/providers/kdnn/kdnn_provider_factory_creator.h
 new file mode 100644
-index 0000000..505f284
+index 0000000000..505f284b5f
 --- /dev/null
 +++ b/onnxruntime/core/providers/kdnn/kdnn_provider_factory_creator.h
 @@ -0,0 +1,11 @@
@@ -9800,7 +9839,7 @@ index 0000000..505f284
 +}  // namespace onnxruntime
 diff --git a/onnxruntime/core/providers/kdnn/kdnn_provider_options.cc b/onnxruntime/core/providers/kdnn/kdnn_provider_options.cc
 new file mode 100644
-index 0000000..880b942
+index 0000000000..880b942a1f
 --- /dev/null
 +++ b/onnxruntime/core/providers/kdnn/kdnn_provider_options.cc
 @@ -0,0 +1,53 @@
@@ -9859,7 +9898,7 @@ index 0000000..880b942
 +}  // namespace onnxruntime::kdnn
 diff --git a/onnxruntime/core/providers/kdnn/kdnn_provider_options.h b/onnxruntime/core/providers/kdnn/kdnn_provider_options.h
 new file mode 100644
-index 0000000..54affcd
+index 0000000000..54affcd39c
 --- /dev/null
 +++ b/onnxruntime/core/providers/kdnn/kdnn_provider_options.h
 @@ -0,0 +1,20 @@
@@ -9885,7 +9924,7 @@ index 0000000..54affcd
 +}  // namespace onnxruntime::kdnn
 diff --git a/onnxruntime/core/providers/kdnn/schema/kdnn_defs.cc b/onnxruntime/core/providers/kdnn/schema/kdnn_defs.cc
 new file mode 100644
-index 0000000..c3d2b30
+index 0000000000..c3d2b3094c
 --- /dev/null
 +++ b/onnxruntime/core/providers/kdnn/schema/kdnn_defs.cc
 @@ -0,0 +1,102 @@
@@ -9993,7 +10032,7 @@ index 0000000..c3d2b30
 +}  // namespace onnxruntime::kdnn
 diff --git a/onnxruntime/core/providers/kdnn/schema/kdnn_defs.h b/onnxruntime/core/providers/kdnn/schema/kdnn_defs.h
 new file mode 100644
-index 0000000..aa2d13c
+index 0000000000..aa2d13c591
 --- /dev/null
 +++ b/onnxruntime/core/providers/kdnn/schema/kdnn_defs.h
 @@ -0,0 +1,6 @@
@@ -10004,7 +10043,7 @@ index 0000000..aa2d13c
 +void RegisterKdnnSchemas();
 +}  // namespace onnxruntime::kdnn
 diff --git a/onnxruntime/core/providers/provider_factory_creators.h b/onnxruntime/core/providers/provider_factory_creators.h
-index 987385a..fd1be46 100644
+index 987385ace2..fd1be46f77 100644
 --- a/onnxruntime/core/providers/provider_factory_creators.h
 +++ b/onnxruntime/core/providers/provider_factory_creators.h
 @@ -1,3 +1,6 @@
@@ -10026,7 +10065,7 @@ index 987385a..fd1be46 100644
  #include "core/providers/xnnpack/xnnpack_provider_factory_creator.h"
  #endif
 diff --git a/onnxruntime/core/session/environment.cc b/onnxruntime/core/session/environment.cc
-index 503aedb..d272aac 100644
+index 503aedb161..d272aac9c0 100644
 --- a/onnxruntime/core/session/environment.cc
 +++ b/onnxruntime/core/session/environment.cc
 @@ -1,3 +1,6 @@
@@ -10058,7 +10097,7 @@ index 503aedb..d272aac 100644
        RegisterOpSetSchema<contrib::OpSet_ONNX_Deprecated>();
        // internal opset that has NHWC versions of ONNX operators
 diff --git a/onnxruntime/core/session/provider_registration.cc b/onnxruntime/core/session/provider_registration.cc
-index fa3b6bb..960f468 100644
+index fa3b6bb840..960f468841 100644
 --- a/onnxruntime/core/session/provider_registration.cc
 +++ b/onnxruntime/core/session/provider_registration.cc
 @@ -1,3 +1,6 @@
@@ -10106,7 +10145,7 @@ index fa3b6bb..960f468 100644
        break;
      }
 diff --git a/onnxruntime/python/onnxruntime_pybind_state.cc b/onnxruntime/python/onnxruntime_pybind_state.cc
-index 9460595..5274c13 100644
+index 946059558e..5274c1385d 100644
 --- a/onnxruntime/python/onnxruntime_pybind_state.cc
 +++ b/onnxruntime/python/onnxruntime_pybind_state.cc
 @@ -1,3 +1,6 @@
@@ -10131,7 +10170,7 @@ index 9460595..5274c13 100644
  #if defined(USE_XNNPACK)
 diff --git a/onnxruntime/test/fuzzing/fuzz_session_test.cc b/onnxruntime/test/fuzzing/fuzz_session_test.cc
 new file mode 100644
-index 0000000..087c31d
+index 0000000000..087c31d8d1
 --- /dev/null
 +++ b/onnxruntime/test/fuzzing/fuzz_session_test.cc
 @@ -0,0 +1,370 @@
@@ -10506,7 +10545,7 @@ index 0000000..087c31d
 +}  // namespace
 +}  // namespace onnxruntime::test
 diff --git a/onnxruntime/test/fuzzing/include/OnnxPrediction.h b/onnxruntime/test/fuzzing/include/OnnxPrediction.h
-index c99120d..8c86025 100644
+index c99120dc45..8c86025a9f 100644
 --- a/onnxruntime/test/fuzzing/include/OnnxPrediction.h
 +++ b/onnxruntime/test/fuzzing/include/OnnxPrediction.h
 @@ -1,3 +1,6 @@
@@ -10560,7 +10599,7 @@ index c99120d..8c86025 100644
    // A pointer to the model
    //
 diff --git a/onnxruntime/test/fuzzing/ort_libfuzzer/OrtProtoLibfuzzer.cpp b/onnxruntime/test/fuzzing/ort_libfuzzer/OrtProtoLibfuzzer.cpp
-index 472122b..d3668df 100644
+index 472122be58..d3668df225 100644
 --- a/onnxruntime/test/fuzzing/ort_libfuzzer/OrtProtoLibfuzzer.cpp
 +++ b/onnxruntime/test/fuzzing/ort_libfuzzer/OrtProtoLibfuzzer.cpp
 @@ -1,3 +1,6 @@
@@ -10588,7 +10627,7 @@ index 472122b..d3668df 100644
        // Access the graph from the model
        auto* graph = model_proto->mutable_graph();
 diff --git a/onnxruntime/test/fuzzing/src/OnnxPrediction.cpp b/onnxruntime/test/fuzzing/src/OnnxPrediction.cpp
-index de7a574..075d340 100644
+index de7a5745e3..075d340385 100644
 --- a/onnxruntime/test/fuzzing/src/OnnxPrediction.cpp
 +++ b/onnxruntime/test/fuzzing/src/OnnxPrediction.cpp
 @@ -1,3 +1,6 @@
@@ -10740,7 +10779,7 @@ index de7a574..075d340 100644
    Logger::testLog << Logger::endl;
  }
 diff --git a/onnxruntime/test/fuzzing/src/test.cpp b/onnxruntime/test/fuzzing/src/test.cpp
-index c9786fa..6e85067 100644
+index c9786fa48d..6e850679fb 100644
 --- a/onnxruntime/test/fuzzing/src/test.cpp
 +++ b/onnxruntime/test/fuzzing/src/test.cpp
 @@ -1,3 +1,6 @@
@@ -10761,7 +10800,7 @@ index c9786fa..6e85067 100644
  #if defined(_WIN32) || defined(_WIN64)
 diff --git a/onnxruntime/test/providers/kdnn/kdnn_attention_test.cc b/onnxruntime/test/providers/kdnn/kdnn_attention_test.cc
 new file mode 100644
-index 0000000..4411945
+index 0000000000..44119453ec
 --- /dev/null
 +++ b/onnxruntime/test/providers/kdnn/kdnn_attention_test.cc
 @@ -0,0 +1,643 @@
@@ -11410,7 +11449,7 @@ index 0000000..4411945
 +#endif  // USE_KDNN_EP
 diff --git a/onnxruntime/test/providers/kdnn/kdnn_matcher_test.cc b/onnxruntime/test/providers/kdnn/kdnn_matcher_test.cc
 new file mode 100644
-index 0000000..6b285a2
+index 0000000000..6b285a2326
 --- /dev/null
 +++ b/onnxruntime/test/providers/kdnn/kdnn_matcher_test.cc
 @@ -0,0 +1,123 @@
@@ -11539,7 +11578,7 @@ index 0000000..6b285a2
 +#endif
 diff --git a/onnxruntime/test/providers/kdnn/kdnn_provider_test.cc b/onnxruntime/test/providers/kdnn/kdnn_provider_test.cc
 new file mode 100644
-index 0000000..46940fd
+index 0000000000..46940fd062
 --- /dev/null
 +++ b/onnxruntime/test/providers/kdnn/kdnn_provider_test.cc
 @@ -0,0 +1,79 @@
@@ -11624,7 +11663,7 @@ index 0000000..46940fd
 +#endif
 diff --git a/onnxruntime/test/providers/kdnn/kdnn_validation_test.cc b/onnxruntime/test/providers/kdnn/kdnn_validation_test.cc
 new file mode 100644
-index 0000000..294b426
+index 0000000000..294b426030
 --- /dev/null
 +++ b/onnxruntime/test/providers/kdnn/kdnn_validation_test.cc
 @@ -0,0 +1,157 @@
@@ -11787,7 +11826,7 @@ index 0000000..294b426
 +#endif
 diff --git a/onnxruntime/test/python/onnxruntime_test_python_kdnn.py b/onnxruntime/test/python/onnxruntime_test_python_kdnn.py
 new file mode 100644
-index 0000000..219889c
+index 0000000000..219889c82c
 --- /dev/null
 +++ b/onnxruntime/test/python/onnxruntime_test_python_kdnn.py
 @@ -0,0 +1,483 @@
@@ -12275,7 +12314,7 @@ index 0000000..219889c
 +            raise SystemExit("KDNN EP was requested for this test run but is missing from the loaded ORT build")
 +    unittest.main()
 diff --git a/onnxruntime/test/util/default_providers.cc b/onnxruntime/test/util/default_providers.cc
-index 7e6bc6a..79cc27e 100644
+index 7e6bc6ae06..79cc27e5ea 100644
 --- a/onnxruntime/test/util/default_providers.cc
 +++ b/onnxruntime/test/util/default_providers.cc
 @@ -1,3 +1,6 @@
@@ -12301,7 +12340,7 @@ index 7e6bc6a..79cc27e 100644
  #ifdef USE_XNNPACK
    return XnnpackProviderFactoryCreator::Create(ProviderOptions(), nullptr)->CreateProvider();
 diff --git a/onnxruntime/test/util/include/default_providers.h b/onnxruntime/test/util/include/default_providers.h
-index e135490..e3eb887 100644
+index e1354909d0..e3eb8872ee 100644
 --- a/onnxruntime/test/util/include/default_providers.h
 +++ b/onnxruntime/test/util/include/default_providers.h
 @@ -1,3 +1,6 @@
@@ -12320,7 +12359,7 @@ index e135490..e3eb887 100644
  std::unique_ptr<IExecutionProvider> DefaultWebGpuExecutionProvider(bool is_nhwc = true);
  std::unique_ptr<IExecutionProvider> WebGpuExecutionProviderWithOptions(const ConfigOptions& config_options);
 diff --git a/setup.py b/setup.py
-index 583f3d8..99998fa 100644
+index 583f3d8ca0..99998faded 100644
 --- a/setup.py
 +++ b/setup.py
 @@ -1,4 +1,7 @@
@@ -12348,7 +12387,7 @@ index 583f3d8..99998fa 100644
      libs.extend(["libonnxruntime_providers_shared.so"])
      libs.extend(["libonnxruntime_providers_dnnl.so"])
 diff --git a/tools/ci_build/build.py b/tools/ci_build/build.py
-index f42617b..402d5b8 100644
+index f42617ba1b..402d5b80ba 100644
 --- a/tools/ci_build/build.py
 +++ b/tools/ci_build/build.py
 @@ -1,4 +1,7 @@
@@ -12391,7 +12430,7 @@ index f42617b..402d5b8 100644
              run_subprocess([sys.executable, "onnxruntime_test_python_global_threadpool.py"], cwd=cwd, dll_path=dll_path)
  
 diff --git a/tools/ci_build/build_args.py b/tools/ci_build/build_args.py
-index b40bf4c..8636dfb 100644
+index b40bf4c2b2..8636dfbad5 100644
 --- a/tools/ci_build/build_args.py
 +++ b/tools/ci_build/build_args.py
 @@ -1,3 +1,6 @@
