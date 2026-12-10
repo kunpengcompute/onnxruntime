@@ -1144,6 +1144,19 @@ ONNX_API void convTransposeShapeInference(InferenceContext& ctx) {
       }
       kernel_shape.push_back(second_input_shape.dim(i).dim_value());
     }
+    // Reject weight/input spatial-rank mismatch; prevents OOB read of
+    // effective_kernel_shape in the auto_pad and default output-shape paths below.
+    // (Reason: kernel_shape derived from W's spatial dims may be shorter than
+    // n_input_dims; later loops index by n_input_dims. Mirrors the guard already
+    // present in convPoolShapeInference.)
+    if (kernel_shape.size() != n_input_dims) {
+      fail_shape_inference(
+          "Number of spatial dimensions in the weight tensor (",
+          kernel_shape.size(),
+          ") does not match the number of spatial dimensions in the input tensor (",
+          n_input_dims,
+          ").");
+    }
   }
 
   std::vector<int64_t> effective_kernel_shape = kernel_shape;
