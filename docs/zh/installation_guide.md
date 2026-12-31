@@ -1,6 +1,6 @@
 # 安装指南
 
-本文档提供鲲鹏ONNX Runtime的源码编译安装方法，整体按准备环境—获取依赖—编译—验证的顺序组织，面向负责环境搭建的运维与构建人员。
+本文档提供鲲鹏ONNX Runtime的源码编译安装方法，整体按准备环境—获取依赖—编译—验证的顺序组织。
 
 ## 已验证环境
 
@@ -24,11 +24,25 @@
 
 | 项目 | 版本 | 说明 | 下载地址 |
 | ---- | ---- | ---- | ---- |
-| OS   | openEuler 24.03 LTS SP3 | 如果是全新安装操作系统，可选择“Minimal Install”安装方式并勾选Development Tools套件，否则很多软件包需要手动安装。 | [openEuler操作系统下载链接](https://repo.openeuler.org/openEuler-24.03-LTS-SP3/ISO/aarch64/) |
+| OS | openEuler 24.03 LTS SP3 | 如果是全新安装操作系统，可选择“Minimal Install”安装方式并勾选Development Tools套件，否则很多软件包需要手动安装。 | [openEuler操作系统下载链接](https://repo.openeuler.org/openEuler-24.03-LTS-SP3/ISO/aarch64/) |
 
 **软件要求**
 
-已验证的软件依赖环境如[**表 3** 软件要求](#软件要求)所示，系统自带的Python版本可能较低，建议在进行ONNX Runtime推理时，通过Miniconda虚拟环境安装匹配版本的python，避免直接替换系统Python导致系统异常。参考以下命令安装Miniconda。
+已验证的软件依赖环境如[**表 3** 软件要求](#软件要求)所示。
+
+**表 3** 软件要求<a id="软件要求"></a>
+
+| 项目 | 版本 | 说明 | 下载地址 |
+| ---- | ---- | ---- | --- |
+| Python | 3.13.18 | Python是ONNX Runtime的构建过程中的辅助工具，起到自动下载依赖、配置环境等作用。 | 通过Conda虚拟环境安装。 |
+| CMake | 3.30.3 | CMake是ONNX Runtime的构建工具，要求CMake版本为3.28.3及以上。 | 通过Conda虚拟环境安装。 |
+| Numpy | 2.5.3 | Numpy（Numerical Python）是Python 科学计算的底层核心库，要求Numpy版本为2.0.0以上。 | 通过pip方式安装。 |
+| GCC/G++ | 12.3.1 | GCC（GNU Compiler Collection）是一种编程语言编译器。 | 通过Yum源方式安装。 |
+| KDNN软件包 | 3.3.0 | 依赖的KDNN软件包 | 通过[KDNN 发布网页](https://gitcode.com/boostkit/boostsra/releases)下载。 |
+
+**安装前准备**
+
+系统自带的Python版本可能较低，建议在进行ONNX Runtime推理时，通过Miniconda虚拟环境安装匹配版本的python，避免直接替换系统Python导致系统异常。参考以下命令安装Miniconda。
 
 ```bash
 # 下载Miniconda
@@ -47,15 +61,6 @@ conda install -c conda-forge cmake=3.30.3
 pip install numpy=2.5.3
 ```
 
-**表 3** 软件要求<a id="软件要求"></a>
-
-| 项目 | 版本 | 说明 | 下载地址 |
-| ---- | ---- | ---- | ---- |
-| Python  | 3.13.18 | Python是ONNX Runtime的构建过程中的辅助工具，起到自动下载依赖、配置环境等作用。 | 通过Conda虚拟环境安装。 |
-| CMake   | 3.30.3  | CMake是ONNX Runtime的构建工具，要求CMake版本为3.28.3及以上。 | 通过Conda虚拟环境安装。 |
-| Numpy | 2.5.3  | Numpy（Numerical Python）是Python 科学计算的底层核心库，要求Numpy版本为2.0.0以上。 | 通过pip方式安装。 |
-| GCC/G++ | 12.3.1  | GCC（GNU Compiler Collection）是一种编程语言编译器。 | 通过Yum源方式安装。 |
-
 ## 准备特性依赖
 
 ### KDNN
@@ -66,6 +71,17 @@ pip install numpy=2.5.3
 
 - KDNN软件包: `BoostKit-boostcore-kdnn_3.3.0.zip`
 - SHA256校验文件: `BoostKit-boostcore-kdnn_3.3.0.zip.sha256`
+
+#### 安装KDNN软件包
+
+- 将KDNN软件包解压缩，并使用rpm -ivh命令安装。
+
+  ```bash
+  unzip BoostKit-boostcore-kdnn_3.3.0.zip
+  rpm -ivh boostcore-kdnn-3.3.0-1.aarch64.rpm
+  ```
+
+  安装后，头文件位于`/usr/local/kdnn/include`，静态库位于`/usr/local/kdnn/lib`。
 
 #### 软件包完整性校验
 
@@ -101,18 +117,7 @@ pip install numpy=2.5.3
 
    如果校验值一致说明文件完整，如果校验值不一致则可以确认文件完整性已被破坏，需要重新获取。
 
-#### 安装KDNN软件包
-
-- 将KDNN软件包解压缩，并使用rpm -ivh命令安装。
-
-  ```bash
-  unzip BoostKit-boostcore-kdnn_3.3.0.zip
-  rpm -ivh boostcore-kdnn-3.3.0-1.aarch64.rpm
-  ```
-
-  安装后，头文件位于`/usr/local/kdnn/include`，静态库位于`/usr/local/kdnn/lib`。
-
-## 编译安装Onnxruntime
+## 编译安装ONNX Runtime
 
 1. 获取ONNX Runtime开源代码。假设安装路径为`/path/to`。
 
@@ -130,7 +135,7 @@ pip install numpy=2.5.3
    git apply ../kp_onnxruntime/patches/002-boostsra-onnxruntime-1.0.0-parallel-executor.patch
    ```
 
-3. 将KDNN头文件和静态库放入生成的Onnxruntime源码。
+3. 将KDNN头文件和静态库放入生成的ONNX Runtime源码。
 
    ```bash
    export ORT_PATH=/path/to/onnxruntime
@@ -140,9 +145,9 @@ pip install numpy=2.5.3
    cp -r /usr/local/kdnn/lib/omp/* $ORT_PATH/onnxruntime/core/kdnn/out/lib
    ```
 
-4. 编译安装onnxruntime。
+4. 编译安装ONNX Runtime。
 
-   在执行编译前，需要先配置编译依赖包。onnxruntime的wheel包编译依赖如下包。
+   在执行编译前，需要先配置编译依赖包。ONNX Runtime的wheel包编译依赖如下包。
 
    - packaging：用于构建wheel包。
    - wheel  ：用于安装wheel包。
@@ -155,17 +160,17 @@ pip install numpy=2.5.3
    pip install packaging wheel setuptools
    ```
 
-   编译并安装onnxruntime。
+   编译并安装ONNX Runtime。
 
    ```bash
-   # 编译onnxruntime
+   # 编译ONNX Runtime
    ./build.sh --config Release --build_shared_lib --parallel \
      --compile_no_warning_as_error --skip_submodule_sync \
      --allow_running_as_root --skip_tests --build_wheel \
      --cmake_extra_defines onnxruntime_USE_KDNN=ON onnxruntime_USE_SVE=ON \
      --cmake_extra_defines CMAKE_DISABLE_FIND_PACKAGE_Protobuf=ON \
      --cmake_extra_defines FETCHCONTENT_TRY_FIND_PACKAGE_MODE=NEVER
-   # 安装onnxruntime，以下安装包以python3.13下为例
+   # 安装ONNX Runtime，以下安装包以python3.13下为例
    pip install build/Linux/Release/dist/onnxruntime-1.26.0-cp313-cp313-linux_aarch64.whl
    ```
 
@@ -255,7 +260,7 @@ ctypes.CDLL(
 rtpy.register_execution_provider_library(
     "AnncExecutionProvider", "/path/to/ANNC/install/lib64/libannc_ep.so")  
 
-print(ort.__version__)    # 期望输出Onnxruntime版本1.26.0
+print(ort.__version__)    # 期望输出ONNX Runtime版本1.26.0
 print(ort.get_available_providers())   # 期望看到 ['KDNNExecutionProvider', 'CPUExecutionProvider', 'AnncExecutionProvider']
 ```
 
@@ -268,6 +273,6 @@ print(ort.get_available_providers())   # 期望看到 ['KDNNExecutionProvider', 
 
 ## 修订记录
 
-| 文档版本 | 发布日期  | 修订记录  |
+| 文档版本 | 发布日期 | 修订记录 |
 | ----- | ----- | ----- |
 | 01 | 2026-12-30 | 第一次正式发布。 |
