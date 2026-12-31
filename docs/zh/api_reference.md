@@ -1,6 +1,6 @@
 # API参考
 
-本文档介绍ONNX Runtime图优化特性接口与ONNX Runtime并行调度优化特性接口的具体信息与调用方式，面向需要调优推理性能的应用开发人员。
+本文档介绍ONNX Runtime图优化特性接口与ONNX Runtime并行调度优化特性接口的具体信息与调用方式。
 
 ## ONNX Runtime图优化特性接口
 
@@ -11,11 +11,11 @@
 | 接口名称 | 接口类型 | 接口取值 | 接口功能 |
 | ---- | ---- | ---- | ---- |
 | ANNC_EP_FUSION_LAYER_NORM | 环境变量 | 1：开启  0：关闭（默认） | 用于开启ANNC LayerNorm的图融合策略。 |
-| ANNC_EP_FUSION_TENSORDOT_MATMUL | 环境变量 | 1：开启  0：关闭（默认） | 用于开启ANNC TensordotMatmul的图融合策略。|
-| ANNC_EP_FUSION_MASKED_MUL | 环境变量 | 1：开启  0：关闭（默认） | 用于开启ANNC MaskedMul的图融合策略。|
-| ANNC_EP_FUSION_BATCHED_MATMUL_ADD | 环境变量 | 1：开启  0：关闭（默认） | 用于开启ANNC BatchedMatmulAdd的图融合策略。|
-| ORT_KDNN_FUSE_ATTENTION | 环境变量 | 1：开启  0：关闭（默认） | 用于开启KDNN FuseAttention的图融合策略。|
-| ORT_KDNN_ATTENTION_ALGORITHM | 环境变量 | auto（默认）/classic/classic_no_pack | 用于控制是否对Q/K/V进行pack。|
+| ANNC_EP_FUSION_TENSORDOT_MATMUL | 环境变量 | 1：开启  0：关闭（默认） | 用于开启ANNC TensordotMatmul的图融合策略。 |
+| ANNC_EP_FUSION_MASKED_MUL | 环境变量 | 1：开启  0：关闭（默认） | 用于开启ANNC MaskedMul的图融合策略。 |
+| ANNC_EP_FUSION_BATCHED_MATMUL_ADD | 环境变量 | 1：开启  0：关闭（默认） | 用于开启ANNC BatchedMatmulAdd的图融合策略。 |
+| ORT_KDNN_FUSE_ATTENTION | 环境变量 | 1：开启  0：关闭（默认） | 用于开启KDNN FuseAttention的图融合策略。 |
+| ORT_KDNN_ATTENTION_ALGORITHM | 环境变量 | auto（默认）/classic/classic_no_pack | 用于控制是否对Q/K/V进行pack。 |
 
 ### KDNN的图融合策略接口
 
@@ -89,7 +89,7 @@ ANNC的图融合策略需要在创建SessionOptions时显式指定ANNC API，对
 
 **表 2** 并行调度优化特性接口介绍<a id="parallel-executor-features"></a>
 
-| 接口名称  | 接口类型 | 接口取值 | 接口功能 |
+| 接口名称 | 接口类型 | 接口取值 | 接口功能 |
 | ----- | ---- | ---- | ---- |
 | ORT_ENABLE_PARALLEL_EXECUTOR | 环境变量 | 1：开启  0：关闭（默认值） | 用于开启并行调度优化策略。 |
 

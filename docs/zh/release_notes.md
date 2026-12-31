@@ -2,11 +2,17 @@
 
 本文档介绍鲲鹏ONNX Runtime的版本配套信息与更新内容。
 
+## 修订记录
+
+| 文档版本 | 发布日期 | 修订记录 |
+| ----- | ----- | ----- |
+| 01 | 2026-12-30 | 第一次正式发布。 |
+
 ## 版本配套说明
 
 ### 产品版本信息
 
-| 项目| 内容|
+| 项目 | 内容 |
 | ---- | ---- |
 | 产品名称 | Kunpeng BoostKit |
 | 产品版本 | 26.3.0 |
@@ -33,7 +39,7 @@
 
 | 特性名称 | 更新说明 |
 | ----- | ----- |
-| 并行调度优化 | 新增并行调度器（ParallelExecutor）实现算子间并行调度机制。  |
+| 并行调度优化 | 新增并行调度器（ParallelExecutor）实现算子间并行调度机制。 |
 | 图优化 | 新增五个融合算子（LayerNormalization，FusedTensordotMatmul，FusedBatchMatmulAdd，FusedMaskedMul，KdnnFusedAttention）。 |
 
 **修改特性**
@@ -58,9 +64,9 @@
 
 | 文档名称 | 内容简介 | 交付形式 |
 | ---- | ---- | ---- |
+| 《特性介绍》 | 介绍鲲鹏ONNX Runtime基于开源ONNX Runtime的功能点和优化点。 | 开源仓 |
 | 《版本说明书》 | 提供鲲鹏ONNX Runtime每个发布版本的基础信息和特性更新信息。 | 开源仓 |
 | 《安装指南》 | 提供鲲鹏ONNX Runtime编译安装指导。 | 开源仓 |
-| 《特性介绍》 | 介绍鲲鹏ONNX Runtime基于开源ONNX Runtime的功能点和优化点。 | 开源仓 |
 | 《快速入门》 | 提供鲲鹏ONNX Runtime快速入门指导。 | 开源仓 |
 | 《API参考》 | 提供鲲鹏ONNX Runtime的接口使用说明。 | 开源仓 |
 | 《常见问题和故障案例》 | 提供鲲鹏ONNX Runtime的常见问题和故障案例。 | 开源仓 |

@@ -1,6 +1,6 @@
 # 特性介绍
 
-本文介绍鲲鹏ONNX Runtime图优化与并行调度优化，偏重原理阐释，面向需要评估优化价值的技术决策者与研发人员。
+本文档介绍鲲鹏ONNX Runtime图优化与并行调度优化特性，优化特性的内容涵盖简介、实现原理和融合算子。
 
 ## ONNX Runtime图优化
 
@@ -15,7 +15,7 @@
 - FusedBatchMatmulAdd
 - FusedMaskedMul
 
->![note](./public_sys-resources/icon-note.gif) **说明：** 
+>![note](./public_sys-resources/icon-note.gif) **说明：**
 >上述算子优化适用的模型，模型计算图中应该至少含有上述任一融合算子的子图结构，否则上述图优化应用后没有收益。
 
 ### 实现原理
