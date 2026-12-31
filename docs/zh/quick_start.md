@@ -1,10 +1,10 @@
 # 快速入门
 
-本文档是鲲鹏ONNX Runtime的快速入门指南，面向已完成构建安装、希望尽快跑通推理的开发者。
+本文档是鲲鹏ONNX Runtime的快速入门指南，提供使用鲲鹏ONNX Runtime运行推理服务的操作示例。
 
 ## 安装鲲鹏ONNX Runtime
 
-在使用ONNX Runtime进行推理服务前，请参见《[安装指南](./installation_guide.md)》完成鲲鹏ONNX Runtime的[构建安装](./installation_guide.md#编译安装Onnxruntime)。
+在使用ONNX Runtime进行推理服务前，请参见《[安装指南](./installation_guide.md)》完成鲲鹏ONNX Runtime的[编译安装](./installation_guide.md#编译安装onnx-runtime)。
 
 ## 运行推理服务
 
@@ -16,10 +16,10 @@
     python --version  # 预期输出对应Python版本
     ```
 
-2. 当前环境已完成`onnxruntime`的编译安装。
+2. 当前环境已完成ONNX Runtime的编译安装。
 
     ```bash
-    pip show onnxruntime  # 预期输出对应onnxruntime版本
+    pip show onnxruntime  # 预期输出对应ONNX Runtime版本
     ```
 
 3. 已准备待推理的模型文件，假设模型存放路径为`/path/to/model.onnx`。
